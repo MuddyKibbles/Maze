@@ -22,6 +22,9 @@ extern int gTimeDelayMS;
 using namespace std::this_thread;
 using namespace std::chrono;
 
+EKeyPressed lastKeyPressed{ EKeyPressed::eNone };
+sf::Clock gClock;
+
 bool UpdateFramework()
 {
     static bool init{ true };
@@ -45,6 +48,15 @@ bool UpdateFramework()
             gWindow.close();
     }
 
+    lastKeyPressed = EKeyPressed::eNone;
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+        lastKeyPressed = EKeyPressed::eLeft;
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+        lastKeyPressed = EKeyPressed::eRight;
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up))
+        lastKeyPressed = EKeyPressed::eUp;
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down))
+        lastKeyPressed = EKeyPressed::eDown;
 
     // Get the window to display its contents
     gWindow.display();
@@ -91,6 +103,16 @@ void GetMousePosition(int& x, int& y)
 
     x = position.x;
     y = position.y;
+}
+
+void StartClock()
+{
+    gClock.restart();
+}
+
+float GetElapsedTime()
+{
+    return gClock.getElapsedTime().asSeconds();
 }
 
 bool IsButtonPressed(EButton whichButton)
