@@ -62,11 +62,62 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 	{ 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W' },	//Y19
 };
 
+//Player position
+
+int playerX;
+int playerY;
+
+
+// Draw the maze to the screen
+void DrawMaze() {
+	for (int i = 0; i < kMazeRowsY; ++i)
+	{
+		for (int j = 0; j < kMazeColumnsX; ++j)
+		{
+			if (map[i][j] == 'W')
+			{
+				ChangeColour(0, 0, 0);
+				DrawRectangle(j * 40, i * 30, 40, 30);
+			}
+			else if (map[i][j] == 'P')
+			{
+				ChangeColour(0, 0, 255);
+				DrawRectangle(j * 40, i * 30, 40, 30);
+			}
+			else if (map[i][j] == 'G')
+			{
+				ChangeColour(255, 0, 0);
+				DrawRectangle(j * 40, i * 30, 40, 30);
+			}
+			else if (map[i][j] == '.')
+			{
+				ChangeColour(255, 255, 255);
+				DrawRectangle(j * 40, i * 30, 40, 30);
+			}
+
+		}
+	}
+}
+
+
+
 int main()
 {
 	while (UpdateFramework())
 	{
+		DrawMaze();
 
+		for (int i = 0; i < kMazeRowsY; ++i)
+		{
+			for (int j = 0; j < kMazeColumnsX; ++j)
+			{
+				if (map[i][j] == 'P')
+				{
+					playerX = j;
+					playerY = i;
+				}
+			}
+		}
 	}
 
 	return 0;
