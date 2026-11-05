@@ -177,9 +177,6 @@ void MovePlayer()
 		NewGoal();
 	}
 
-
-
-
 	map[oldY][oldX] = '.';
 	map[playerY][playerX] = 'P';
 
