@@ -111,7 +111,7 @@ void GetPlayerPos(int &playerX, int &playerY) {
 	}
 }
 
-//Movement Bool
+//Movement Boolean
 bool CanMoveThere(int x, int y)
 {
 
@@ -120,6 +120,22 @@ bool CanMoveThere(int x, int y)
 		return true;
 	}
 	return false;
+
+}
+//Random Goal Location
+void NewGoal()
+{
+	cout << "Test" << endl;
+	int randX;
+	int randY;
+
+	do
+	{
+		randX = (rand() % 20);
+		randY = (rand() % 20);
+	} while (map[randY][randX] != '.' or (map[randX][randY] == 'W'));
+
+	map[randY][randX] = 'G';
 }
 
 //Movement
@@ -132,7 +148,6 @@ void MovePlayer()
 
 	int oldX = playerX;
 	int oldY = playerY;
-
 
 	switch (GetLastKeyPressed())
 	{
@@ -156,13 +171,26 @@ void MovePlayer()
 		break;
 	}
 
+	if (map[playerY][playerX] == 'G')
+	{
+		cout << "Goal Reached!" << endl;
+		NewGoal();
+	}
+
+
+
+
 	map[oldY][oldX] = '.';
 	map[playerY][playerX] = 'P';
+
 }
+
+
+
 
 int main()
 {
-
+	srand(time(0));
 	while (UpdateFramework())
 	{
 		MovePlayer();
