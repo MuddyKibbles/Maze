@@ -96,28 +96,77 @@ void DrawMaze() {
 }
 
 //Gets Player Position
-void GetPlayerPos() {
+void GetPlayerPos(int &playerX, int &playerY) {
 	for (int i = 0; i < kMazeRowsY; ++i)
 	{
 		for (int j = 0; j < kMazeColumnsX; ++j)
 		{
 			if (map[i][j] == 'P')
 			{
-			int playerX = j * 40;
-			int	playerY = i * 30;
+			playerX = j;
+			playerY = i;
+			return;
 			}
 		}
 	}
 }
 
+//Movement Bool
+bool CanMoveThere(int x, int y)
+{
+
+	if (map[y][x] != 'W')
+	{
+		return true;
+	}
+	return false;
+}
+
+//Movement
+void MovePlayer()
+{
+	int playerX = 0;
+	int playerY = 0;
+
+	GetPlayerPos(playerX, playerY);
+
+	int oldX = playerX;
+	int oldY = playerY;
+
+
+	switch (GetLastKeyPressed())
+	{
+	case EKeyPressed::eLeft:
+		if (CanMoveThere(playerX - 1, playerY))
+			playerX--;
+		break;
+	case EKeyPressed::eRight:
+		if (CanMoveThere(playerX + 1, playerY))
+			playerX++;
+		break;
+	case EKeyPressed::eDown:
+		if (CanMoveThere(playerX, playerY + 1))
+			playerY++;
+		break;
+	case EKeyPressed::eUp:
+		if (CanMoveThere(playerX, playerY - 1))
+			playerY--;
+		break;
+	default:
+		break;
+	}
+
+	map[oldY][oldX] = '.';
+	map[playerY][playerX] = 'P';
+}
 
 int main()
 {
+
 	while (UpdateFramework())
 	{
+		MovePlayer();
 		DrawMaze();
-		GetPlayerPos();
-		
 
 	}
 
