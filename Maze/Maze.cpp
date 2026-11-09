@@ -125,7 +125,6 @@ bool CanMoveThere(int x, int y)
 //Random Goal Location
 void NewGoal()
 {
-	cout << "Test" << endl;
 	int randX;
 	int randY;
 
@@ -174,6 +173,8 @@ void MovePlayer()
 	if (map[playerY][playerX] == 'G')
 	{
 		cout << "Goal Reached!" << endl;
+		cout << "Score: " << GetElapsedTime() << endl;
+		StartClock();
 		NewGoal();
 	}
 
@@ -183,10 +184,9 @@ void MovePlayer()
 }
 
 
-
-
 int main()
 {
+	StartClock();
 	srand(time(0));
 	while (UpdateFramework())
 	{
