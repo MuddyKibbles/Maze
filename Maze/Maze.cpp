@@ -90,6 +90,12 @@ void DrawMaze() {
 				ChangeColour(255, 255, 255);
 				DrawRectangle(j * 40, i * 30, 40, 30);
 			}
+			else if (map[i][j] == 'B') 
+			{
+				ChangeColour(0, 255, 0);
+				DrawRectangle(j * 40, i * 30, 40, 30);
+			}
+
 
 		}
 	}
@@ -111,6 +117,54 @@ void GetPlayerPos(int &playerX, int &playerY) {
 	}
 }
 
+//Randonise the Goo starting location. 'G' is taken so using 'B' for goo.
+void RandomGooStart()
+{
+	int randGooX;
+	int randGooY;
+
+	do
+	{
+		randGooX = (rand() % 20);
+		randGooY = (rand() % 20);
+	} while (map[randGooY][randGooX] != '.');
+
+	map[randGooY][randGooX] = 'B';
+
+}
+
+//Selecting a Game Mode
+
+enum class GameMode
+{
+	Classic,
+	RaceAgainstGoo,
+};
+
+GameMode currentGameMode;
+
+void SelectGamemode()
+{
+	cout << "Select a Game Mode:" << endl;
+	cout << "1. Classic" << endl;
+	cout << "2. Race Against Goo" << endl;
+	int choice;
+	cin >> choice;
+	switch (choice)
+	{
+	case 1:
+		currentGameMode = GameMode::Classic;
+		break;
+	case 2:
+		currentGameMode = GameMode::RaceAgainstGoo;
+		RandomGooStart();
+		break;
+	default:
+		cout << "Invalid choice. Defaulting to Classic mode." << endl;
+		currentGameMode = GameMode::Classic;
+	}
+}
+
 //Movement Boolean
 bool CanMoveThere(int x, int y)
 {
@@ -120,8 +174,56 @@ bool CanMoveThere(int x, int y)
 		return true;
 	}
 	return false;
-
 }
+
+//Goo Movement (When player moves goo spread in ALL available directions
+
+void UpdateGoo()
+{
+	if (currentGameMode != GameMode::RaceAgainstGoo)
+	{
+		return;
+	}
+
+
+	for (int i = 0; i < kMazeRowsY; ++i)
+	{
+		for (int j = 0; j < kMazeColumnsX; ++j)
+		{
+			if (map[i][j] == 'B')
+			{
+
+				if (i > 0 and map[i - 1][j] == '.')
+				{
+					map[i - 1][j] = 'N';
+				}
+				if (j < kMazeColumnsX - 1 and map[i][j + 1] == '.')
+				{
+					map[i][j + 1] = 'N';
+				}
+				if (i < kMazeRowsY - 1 and map[i + 1][j] == '.')
+				{
+					map[i + 1][j] = 'N';
+				}
+				if (j > 0 and map[i][j - 1] == '.')
+				{
+					map[i][j - 1] = 'N';
+				}
+			}
+		}
+	}
+	for (int i = 0; i < kMazeRowsY; ++i)
+	{
+		for (int j = 0; j < kMazeColumnsX; ++j)
+		{
+			if (map[i][j] == 'N')
+			{
+				map[i][j] = 'B';
+			}
+		}
+	}
+}
+
 //Random Goal Location
 void NewGoal()
 {
@@ -170,24 +272,33 @@ void MovePlayer()
 		break;
 	}
 
-	if (map[playerY][playerX] == 'G')
+	if (playerX != oldX or playerY != oldY)
 	{
-		cout << "Goal Reached!" << endl;
-		cout << "Score: " << GetElapsedTime() << endl;
-		StartClock();
-		NewGoal();
+
+		if (map[playerY][playerX] == 'G')
+		{
+			cout << "Goal Reached!" << endl;
+			cout << "Score: " << GetElapsedTime() << endl;
+			StartClock();
+			NewGoal();
+		}
+
+		map[oldY][oldX] = '.';
+		map[playerY][playerX] = 'P';
+
+		UpdateGoo();
 	}
 
-	map[oldY][oldX] = '.';
-	map[playerY][playerX] = 'P';
+
 
 }
 
-
 int main()
 {
-	StartClock();
 	srand(time(0));
+	SelectGamemode();
+	StartClock();
+	
 	while (UpdateFramework())
 	{
 		MovePlayer();
