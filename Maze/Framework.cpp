@@ -7,6 +7,7 @@
 #include <thread>
 #include "Framework.h"
 
+
 extern int gScreenWidth;
 extern int gScreenHeight;
 

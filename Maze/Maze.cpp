@@ -6,7 +6,7 @@
 #include <vector>
 #include <time.h>
 #include <stdio.h>
-
+#include <fstream>
 #include "Framework.h"
 using namespace std;
 
@@ -36,6 +36,10 @@ constexpr int kMazeRowsY{ 20 };
 	E.g. to output the value of the cell at 16 X (column 16) and 1 Y (row 1) we would write:
 	cout << map[1][16] << endl; // outputs G
 */
+void callFile()
+{
+	fstream file("SaveGame.txt");
+}
 
 char map[kMazeRowsY][kMazeColumnsX] = {
 	// 20 columns (x axis) by 20 rows (y axis)
@@ -306,19 +310,20 @@ void MovePlayer()
 
 int main()
 {
+	callFile();
 	srand(time(0));
 	SelectGamemode();
-
-	if (currentGameMode == GameMode::TimeTrial) 
+	if (currentGameMode == GameMode::TimeTrial)
 	{
 		StartClock();
 	}
-
 	NewGoal();
-	
-	
+
+
+
 	while (UpdateFramework())
 	{
+
 		MovePlayer();
 		DrawMaze();
 	}
