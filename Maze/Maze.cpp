@@ -41,7 +41,7 @@ char map[kMazeRowsY][kMazeColumnsX] = {
 	// 20 columns (x axis) by 20 rows (y axis)
 	// X0   X1   X2   X3   X4   X5   X6   X7   X8   X9   X10  X11  X12  X13  X14  X15  X16  X17  X18  X19 
 	{ 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W' },	//Y0
-	{ 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', 'G', '.', '.', 'W' },	//Y1
+	{ 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W' },	//Y1
 	{ 'W', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W', '.', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W' },	//Y2
 	{ 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W', '.', 'W', 'W', '.', 'W', '.', '.', '.', '.', 'W' },	//Y3
 	{ 'W', '.', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', '.', 'W', 'W', '.', 'W', 'W', 'W', '.', 'W', 'W' },	//Y4
@@ -137,8 +137,9 @@ void RandomGooStart()
 
 enum class GameMode
 {
-	Classic,
+	Infinite,
 	RaceAgainstGoo,
+	TimeTrial,
 };
 
 GameMode currentGameMode;
@@ -146,22 +147,26 @@ GameMode currentGameMode;
 void SelectGamemode()
 {
 	cout << "Select a Game Mode:" << endl;
-	cout << "1. Classic" << endl;
+	cout << "1. Endless" << endl;
 	cout << "2. Race Against Goo" << endl;
+	cout << "3. Time Trial" << endl;
 	int choice;
 	cin >> choice;
 	switch (choice)
 	{
 	case 1:
-		currentGameMode = GameMode::Classic;
+		currentGameMode = GameMode::Infinite;
 		break;
 	case 2:
 		currentGameMode = GameMode::RaceAgainstGoo;
 		RandomGooStart();
 		break;
+	case 3:
+		currentGameMode = GameMode::TimeTrial;
+		break;
 	default:
 		cout << "Invalid choice. Defaulting to Classic mode." << endl;
-		currentGameMode = GameMode::Classic;
+		currentGameMode = GameMode::Infinite;
 	}
 }
 
@@ -277,10 +282,16 @@ void MovePlayer()
 
 		if (map[playerY][playerX] == 'G')
 		{
-			cout << "Goal Reached!" << endl;
-			cout << "Score: " << GetElapsedTime() << endl;
-			StartClock();
-			NewGoal();
+			if (currentGameMode == GameMode::TimeTrial)
+			{
+				cout << "Goal Reached!" << endl;
+				cout << "Score: " << GetElapsedTime() << endl;
+				exit(1);
+			}
+			else
+			{
+				NewGoal();
+			}
 		}
 
 		map[oldY][oldX] = '.';
@@ -297,13 +308,19 @@ int main()
 {
 	srand(time(0));
 	SelectGamemode();
-	StartClock();
+
+	if (currentGameMode == GameMode::TimeTrial) 
+	{
+		StartClock();
+	}
+
+	NewGoal();
+	
 	
 	while (UpdateFramework())
 	{
 		MovePlayer();
 		DrawMaze();
-
 	}
 
 	return 0;
