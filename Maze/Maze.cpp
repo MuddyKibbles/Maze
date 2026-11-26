@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <fstream>
 #include "Framework.h"
+#include <string>
 using namespace std;
 
 // Screen dimensions
@@ -36,36 +37,9 @@ constexpr int kMazeRowsY{ 20 };
 	E.g. to output the value of the cell at 16 X (column 16) and 1 Y (row 1) we would write:
 	cout << map[1][16] << endl; // outputs G
 */
-void callFile()
-{
-	fstream file("SaveGame.txt");
-}
 
-char map[kMazeRowsY][kMazeColumnsX] = {
-	// 20 columns (x axis) by 20 rows (y axis)
-	// X0   X1   X2   X3   X4   X5   X6   X7   X8   X9   X10  X11  X12  X13  X14  X15  X16  X17  X18  X19 
-	{ 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W' },	//Y0
-	{ 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W' },	//Y1
-	{ 'W', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W', '.', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W' },	//Y2
-	{ 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W', '.', 'W', 'W', '.', 'W', '.', '.', '.', '.', 'W' },	//Y3
-	{ 'W', '.', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', '.', 'W', 'W', '.', 'W', 'W', 'W', '.', 'W', 'W' },	//Y4
-	{ 'W', '.', 'W', '.', 'W', '.', '.', '.', '.', '.', '.', '.', 'W', '.', 'W', '.', '.', '.', '.', 'W' },	//Y5
-	{ 'W', '.', 'W', '.', 'W', 'W', 'W', '.', '.', 'W', 'W', '.', 'W', '.', 'W', '.', 'W', '.', '.', 'W' },	//Y6
-	{ 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', 'W', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', 'W' },	//Y7
-	{ 'W', '.', '.', '.', '.', '.', '.', '.', '.', '.', 'W', '.', '.', '.', 'W', '.', '.', '.', '.', 'W' },	//Y8
-	{ 'W', '.', 'W', '.', 'W', '.', 'W', 'W', '.', 'W', 'W', 'W', '.', 'W', 'W', 'W', 'W', '.', 'W', 'W' },	//Y9
-	{ 'W', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', 'W', 'W', 'W', '.', 'W', '.', 'W', 'W', '.', 'W', 'W' },	//Y10
-	{ 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W', 'W', '.', '.', '.', '.', 'W', '.', '.', '.', 'W' },	//Y11
-	{ 'W', '.', 'W', 'W', 'W', 'W', 'W', 'W', '.', '.', '.', '.', 'W', '.', 'W', 'W', 'W', 'W', '.', 'W' },	//Y12
-	{ 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W', 'W', '.', 'W', '.', 'W', '.', '.', '.', '.', 'W' },	//Y13
-	{ 'W', '.', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', 'W' },	//Y14
-	{ 'W', '.', 'W', '.', 'W', '.', '.', '.', '.', '.', 'W', '.', 'W', '.', 'W', '.', '.', '.', 'W', 'W' },	//Y15
-	{ 'W', '.', 'W', '.', 'W', 'W', 'W', '.', '.', 'W', 'W', '.', 'W', '.', '.', '.', 'W', '.', '.', 'W' },	//Y16
-	{ 'W', '.', 'W', '.', 'W', '.', 'W', 'W', 'W', 'W', '.', '.', 'W', 'W', 'W', '.', 'W', 'W', '.', 'W' },	//Y17
-	{ 'W', 'P', '.', '.', '.', '.', '.', '.', '.', 'W', '.', '.', '.', '.', '.', '.', '.', '.', '.', 'W' },	//Y18
-	{ 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W' },	//Y19
-};
-
+char map[kMazeRowsY][kMazeColumnsX];
+int mazeLVL = 1;
 
 
 // Draw the maze to the screen
@@ -94,7 +68,7 @@ void DrawMaze() {
 				ChangeColour(255, 255, 255);
 				DrawRectangle(j * 40, i * 30, 40, 30);
 			}
-			else if (map[i][j] == 'B') 
+			else if (map[i][j] == 'B')
 			{
 				ChangeColour(0, 255, 0);
 				DrawRectangle(j * 40, i * 30, 40, 30);
@@ -104,6 +78,74 @@ void DrawMaze() {
 		}
 	}
 }
+
+//Save the game
+void SaveGame(int playerX, int playerY)
+{
+	ofstream file("SaveGame.txt");
+	file << playerX << " " << playerY << endl;
+	if (file.fail())
+	{
+		cout << "Error saving game." << endl;
+	}
+	else
+	{
+		cout << "Game saved successfully." << endl;
+	}
+}
+
+//Load the game
+void LoadGame(int &playerX, int &playerY)
+{
+	ifstream file("SaveGame.txt");
+	file >> playerX >> playerY;
+	if (file.fail())
+	{
+		cout << "Error loading game." << endl;
+	}
+	else
+	{
+		cout << "Game loaded successfully." << endl;
+	}
+	map[playerY][playerX] = 'P';
+
+}
+
+void SaveMaze()
+{
+	ofstream file("Maze1.txt");
+	for (int i = 0; i < kMazeRowsY; ++i)
+	{
+		for (int j = 0; j < kMazeColumnsX; ++j)
+		{
+			file << map[i][j];
+		}
+		file << endl;
+	}
+	if (file.fail())
+	{
+		cout << "Error saving maze." << endl;
+	}
+	else
+	{
+		cout << "Maze saved successfully." << endl;
+	} 
+}
+
+void LoadMaze()
+{
+	string mazeName = "Maze"+to_string(mazeLVL)+".txt";
+	ifstream file(mazeName);
+	for (int i = 0; i < kMazeRowsY; ++i)
+	{
+		for (int j = 0; j < kMazeColumnsX; ++j)
+		{
+			file >> map[i][j];
+		}
+	}
+}
+
+
 
 //Gets Player Position
 void GetPlayerPos(int &playerX, int &playerY) {
@@ -160,6 +202,7 @@ void SelectGamemode()
 	{
 	case 1:
 		currentGameMode = GameMode::Infinite;
+		LoadMaze();
 		break;
 	case 2:
 		currentGameMode = GameMode::RaceAgainstGoo;
@@ -277,6 +320,12 @@ void MovePlayer()
 		if (CanMoveThere(playerX, playerY - 1))
 			playerY--;
 		break;
+	case EKeyPressed::eSave:
+		SaveGame(playerX, playerY);
+		break;
+	case EKeyPressed::eLoad:
+		LoadGame(playerX, playerY);
+		break;
 	default:
 		break;
 	}
@@ -294,6 +343,8 @@ void MovePlayer()
 			}
 			else
 			{
+				mazeLVL++;
+				LoadMaze();
 				NewGoal();
 			}
 		}
@@ -310,7 +361,6 @@ void MovePlayer()
 
 int main()
 {
-	callFile();
 	srand(time(0));
 	SelectGamemode();
 	if (currentGameMode == GameMode::TimeTrial)
@@ -323,7 +373,6 @@ int main()
 
 	while (UpdateFramework())
 	{
-
 		MovePlayer();
 		DrawMaze();
 	}
